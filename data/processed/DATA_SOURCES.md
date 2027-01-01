@@ -1,7 +1,7 @@
 # Data Sources & Pipeline Methodology
 
 > **Project**: ENCODE 2027 — "Spend It Right" Creator Campaign Optimization  
-> **Generated (UTC)**: `2027-01-01 09:28:24Z`
+> **Generated (UTC)**: `2027-01-01 11:05:23Z`
 
 ## 1. Data Sources
 1. **YouTube Data API v3 (`scripts/fetch_youtube.py`)**
@@ -12,13 +12,13 @@
    - Falls back to a deterministic sample generator when no local file is provided.
 
 ### Current Build Summary
-- **Total Creators**: `85` ({'youtube': 65, 'instagram': 20})
-- **Total Posts**: `2059` (`train`: `1446`, `test`: `613`)
-- **Niche Breakdown**: `{'College/Lifestyle': 17, 'Finance': 17, 'Fitness': 17, 'Skincare/Beauty': 17, 'Tech/Gadgets': 17}`
+- **Total Creators**: `80` ({'youtube': 60, 'instagram': 20})
+- **Total Posts**: `1516` (`train`: `1046`, `test`: `470`)
+- **Niche Breakdown**: `{'College/Lifestyle': 16, 'Finance': 16, 'Fitness': 16, 'Skincare/Beauty': 16, 'Tech/Gadgets': 16}`
 
 ## 2. Strict Anonymization & Ethics
 - All real creator names, handles (`@username`), emails, and channel/profile URLs are stripped before writing to `data/processed/`.
-- Creators are assigned opaque sequential IDs: `Creator_001` through `Creator_085`.
+- Creators are assigned opaque sequential IDs: `Creator_001` through `Creator_080`.
 - Post titles, descriptions, and tags are scrubbed for accidental `@handle`, email, and URL patterns.
 - The local-only reverse mapping is stored in `data/raw/mapping_DO_NOT_COMMIT.json` and excluded via `.gitignore`.
 

@@ -82,11 +82,11 @@ def anonymize_dataset(
         raw_to_anon[raw_id] = anon_id
 
         tokens = [
-            str(creator.get("real_name", "")),
-            str(creator.get("handle", "")).lstrip("@"),
-            str(creator.get("email", "")),
-            str(creator.get("channel_url", "")),
-            str(creator.get("profile_url", "")),
+            str(creator.get("real_name", "")).strip(),
+            str(creator.get("handle", "")).strip().lstrip("@").strip(),
+            str(creator.get("email", "")).strip(),
+            str(creator.get("channel_url", "")).strip(),
+            str(creator.get("profile_url", "")).strip(),
         ]
         forbidden_by_raw_id[raw_id] = [t for t in tokens if t]
 
@@ -118,13 +118,19 @@ def anonymize_dataset(
     with mapping_path.open("w", encoding="utf-8") as f:
         json.dump(mapping_records, f, indent=2, ensure_ascii=False)
 
+    all_forbidden_tokens: list[str] = sorted(
+        {t for toks in forbidden_by_raw_id.values() for t in toks if t and len(t) >= 3},
+        key=len,
+        reverse=True,
+    )
+
     anon_posts: list[dict[str, Any]] = []
     for post_idx, post in enumerate(posts_raw, start=1):
         raw_id = str(post["raw_creator_id"])
         if raw_id not in raw_to_anon:
             continue
         anon_id = raw_to_anon[raw_id]
-        tokens = forbidden_by_raw_id.get(raw_id, [])
+        tokens = all_forbidden_tokens
 
         raw_tags = post.get("tags", [])
         if isinstance(raw_tags, str):

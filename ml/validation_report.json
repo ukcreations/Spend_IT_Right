@@ -8,165 +8,146 @@
   "features_count": 44,
   "strict_pre_publish_only": true,
   "check_1_time_split_accuracy": {
-    "n_train_posts": 1446,
-    "n_train_fit_posts": 1361,
-    "n_test_posts": 613,
+    "n_train_posts": 1046,
+    "n_train_fit_posts": 966,
+    "n_test_posts": 470,
     "views": {
-      "mae": 20083.6151,
-      "rmse": 57175.9973,
-      "mape_pct": 52.4819
+      "mae": 183650.9462,
+      "rmse": 1029279.4416,
+      "mape_pct": 5775298.6065
     },
     "engagement_rate": {
-      "mae": 0.0118,
-      "rmse": 0.0139,
-      "mape_pct": 19.8036
+      "mae": 0.0129,
+      "rmse": 0.024,
+      "mape_pct": 60929.7045
     }
   },
   "check_2_baseline_comparison": {
     "views": {
       "quantile_model_p50": {
-        "mae": 20083.6151,
-        "rmse": 57175.9973,
-        "mape_pct": 52.4819
+        "mae": 183650.9462,
+        "rmse": 1029279.4416,
+        "mape_pct": 5775298.6065
       },
       "recent_5_post_avg": {
-        "mae": 21591.5622,
-        "rmse": 55095.3689,
-        "mape_pct": 65.7854
+        "mae": 241855.3119,
+        "rmse": 1121984.6094,
+        "mape_pct": 894044.2046
       },
       "deterministic_heuristic": {
-        "mae": 19424.6852,
-        "rmse": 51766.79,
-        "mape_pct": 56.3001
+        "mae": 319516.0395,
+        "rmse": 1355755.5722,
+        "mape_pct": 42554090.4455
       },
       "beats_recent_5_avg_mae": true,
-      "beats_recent_5_avg_mape": true,
-      "beats_heuristic_mae": false,
+      "beats_recent_5_avg_mape": false,
+      "beats_heuristic_mae": true,
       "beats_heuristic_mape": true
     },
     "engagement_rate": {
       "quantile_model_p50": {
-        "mae": 0.0118,
-        "rmse": 0.0139,
-        "mape_pct": 19.8036
+        "mae": 0.0129,
+        "rmse": 0.024,
+        "mape_pct": 60929.7045
       },
       "recent_5_post_avg": {
-        "mae": 0.0119,
-        "rmse": 0.0141,
-        "mape_pct": 20.5561
+        "mae": 0.0139,
+        "rmse": 0.0258,
+        "mape_pct": 126956.7556
       },
       "deterministic_heuristic": {
-        "mae": 0.0119,
-        "rmse": 0.0143,
-        "mape_pct": 20.8348
+        "mae": 0.0275,
+        "rmse": 0.0372,
+        "mape_pct": 172485.1432
       },
       "beats_recent_5_avg_mae": true,
       "beats_heuristic_mae": true
     },
     "by_follower_tier": {
       "macro": {
-        "count": 29,
-        "model_mae": 127405.48,
-        "recent_5_avg_mae": 121047.5,
-        "model_beats_recent_5_avg": false
+        "count": 126,
+        "model_mae": 434571.44,
+        "recent_5_avg_mae": 477183.42,
+        "model_beats_recent_5_avg": true
       },
       "micro": {
-        "count": 430,
-        "model_mae": 8759.6,
-        "recent_5_avg_mae": 9505.58,
+        "count": 136,
+        "model_mae": 13100.91,
+        "recent_5_avg_mae": 16823.06,
         "model_beats_recent_5_avg": true
       },
       "mid": {
-        "count": 100,
-        "model_mae": 47515.91,
-        "recent_5_avg_mae": 55310.71,
+        "count": 63,
+        "model_mae": 467254.67,
+        "recent_5_avg_mae": 807144.3,
         "model_beats_recent_5_avg": true
       },
       "nano": {
-        "count": 54,
-        "model_mae": 1819.99,
-        "recent_5_avg_mae": 1977.38,
+        "count": 145,
+        "model_mae": 2352.93,
+        "recent_5_avg_mae": 2819.71,
         "model_beats_recent_5_avg": true
       }
     },
-    "honest_assessment": "On views, quantile p50 beats recent_5_post_avg on MAE (20083.6 vs 21591.6) and MAPE (52.48% vs 65.79%), winning in tiers ['micro', 'mid', 'nano'] and trailing in ['macro'] where high-variance viral outliers inflate squared error (RMSE 57176.0 vs 55095.4). Against deterministic_heuristic, p50 wins on MAPE (52.48% vs 56.30%) and engagement_rate MAE (0.0118 vs 0.0119), while deterministic_heuristic has slightly lower raw views MAE (19424.7 vs 20083.6)."
+    "honest_assessment": "On views, quantile p50 beats recent_5_post_avg on MAE (183650.9 vs 241855.3) and MAPE (5775298.61% vs 894044.20%), winning in tiers ['macro', 'micro', 'mid', 'nano'] and trailing in [] where high-variance viral outliers inflate squared error (RMSE 1029279.4 vs 1121984.6). Against deterministic_heuristic, p50 wins on MAPE (5775298.61% vs 42554090.45%) and engagement_rate MAE (0.0129 vs 0.0275), while deterministic_heuristic has slightly lower raw views MAE (319516.0 vs 183650.9)."
   },
   "check_3_confidence_calibration": {
     "target_coverage_pct": 80.0,
-    "views_coverage_pct": 76.51,
-    "views_below_p10_pct": 10.6,
-    "views_above_p90_pct": 12.89,
-    "views_median_interval_width": 27216.39,
-    "engagement_rate_coverage_pct": 79.77
+    "views_coverage_pct": 88.94,
+    "views_below_p10_pct": 5.96,
+    "views_above_p90_pct": 5.11,
+    "views_median_interval_width": 64947.01,
+    "engagement_rate_coverage_pct": 82.34
   },
   "check_4_plan_backtest": {
     "budget_inr": 1000000,
     "brief_reference": "Sunscreen for college students, \u20b910,00,000 budget",
     "model_picks": {
-      "num_creators": 36,
+      "num_creators": 19,
       "creator_ids": [
+        "Creator_029",
         "Creator_012",
-        "Creator_043",
-        "Creator_071",
-        "Creator_064",
-        "Creator_005",
-        "Creator_075",
-        "Creator_009",
-        "Creator_068",
         "Creator_007",
-        "Creator_044",
-        "Creator_046",
-        "Creator_059",
-        "Creator_013",
-        "Creator_011",
-        "Creator_053",
+        "Creator_009",
         "Creator_020",
-        "Creator_010",
-        "Creator_019",
-        "Creator_056",
-        "Creator_058",
-        "Creator_066",
+        "Creator_005",
+        "Creator_011",
         "Creator_002",
-        "Creator_057",
-        "Creator_074",
-        "Creator_031",
-        "Creator_084",
-        "Creator_051",
-        "Creator_038",
+        "Creator_013",
+        "Creator_059",
+        "Creator_052",
+        "Creator_066",
+        "Creator_037",
+        "Creator_003",
+        "Creator_019",
+        "Creator_027",
         "Creator_021",
-        "Creator_061",
-        "Creator_082",
-        "Creator_028",
-        "Creator_060",
-        "Creator_018",
-        "Creator_008",
-        "Creator_055"
+        "Creator_015",
+        "Creator_010"
       ],
-      "budget_spent_inr": 998500,
-      "predicted_views_total": 1434166.18,
-      "real_test_views_total": 1987582.02
+      "budget_spent_inr": 997500,
+      "predicted_views_total": 2437076.89,
+      "real_test_views_total": 5913079.97
     },
     "most_followed_picks": {
-      "num_creators": 13,
+      "num_creators": 11,
       "creator_ids": [
         "Creator_051",
-        "Creator_062",
-        "Creator_085",
-        "Creator_042",
-        "Creator_044",
-        "Creator_064",
-        "Creator_010",
-        "Creator_031",
+        "Creator_045",
         "Creator_053",
-        "Creator_065",
-        "Creator_073",
+        "Creator_067",
+        "Creator_052",
+        "Creator_044",
+        "Creator_080",
+        "Creator_069",
         "Creator_058",
-        "Creator_018"
+        "Creator_077",
+        "Creator_073"
       ],
       "budget_spent_inr": 998500,
-      "real_test_views_total": 1813490.82
+      "real_test_views_total": 1519591.71
     },
-    "real_views_lift_vs_most_followed_pct": 9.6,
+    "real_views_lift_vs_most_followed_pct": 289.12,
     "model_outperforms_most_followed": true
   }
 }

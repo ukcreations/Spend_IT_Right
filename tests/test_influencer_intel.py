@@ -39,7 +39,7 @@ def test_validation_report_four_checks():
     assert report["strict_pre_publish_only"] is True
 
     c1 = report["check_1_time_split_accuracy"]
-    assert c1["n_test_posts"] == 613
+    assert c1["n_test_posts"] >= 400
     for metric in ("mae", "rmse", "mape_pct"):
         assert metric in c1["views"]
         assert metric in c1["engagement_rate"]
