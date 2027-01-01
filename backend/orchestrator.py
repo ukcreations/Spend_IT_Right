@@ -260,12 +260,16 @@ def _deterministic_parse_goal(
     )
 
 
-def _call_gemini_json(system_msg: str, user_msg: str, timeout: float = 8.0) -> dict[str, Any] | None:
+def _call_gemini_json(system_msg: str, user_msg: str, timeout: float = 15.0) -> dict[str, Any] | None:
     """Call Gemini REST API with JSON output and automatic flash model fallback."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
-    models = [os.getenv("GEMINI_MODEL", "gemini-2.5-flash"), "gemini-2.5-flash-lite"]
+    models = [
+        os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        "gemini-3.8-flash",
+        "gemini-flash-latest",
+    ]
     payload = {
         "systemInstruction": {"parts": [{"text": system_msg}]},
         "contents": [{"parts": [{"text": user_msg}]}],

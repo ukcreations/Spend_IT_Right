@@ -438,16 +438,21 @@ def train_and_validate() -> dict[str, Any]:
                 "Predict next-post views for each item using ONLY the provided pre-publish stats. "
                 "Return strict JSON: {\"predictions\": [{\"idx\": int, \"predicted_views\": float}]}."
             )
-            resp = httpx.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}",
-                json={
-                    "systemInstruction": {"parts": [{"text": sys_prompt}]},
-                    "contents": [{"parts": [{"text": json.dumps(items)}]}],
-                    "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
-                },
-                timeout=20.0,
-            )
-            if resp.status_code == 200:
+            resp = None
+            for g_model in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"):
+                r = httpx.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent?key={gemini_key}",
+                    json={
+                        "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                        "contents": [{"parts": [{"text": json.dumps(items)}]}],
+                        "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
+                    },
+                    timeout=20.0,
+                )
+                if r.status_code == 200:
+                    resp = r
+                    break
+            if resp is not None and resp.status_code == 200:
                 parsed = json.loads(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
                 pred_map = {int(p["idx"]): max(0.0, float(p["predicted_views"])) for p in parsed.get("predictions", []) if "idx" in p and "predicted_views" in p}
                 matched = [i for i in sample_idx if i in pred_map]

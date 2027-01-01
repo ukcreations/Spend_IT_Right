@@ -17,7 +17,7 @@ class ParsedGoal(BaseModel):
     avoid_topics: list[str]
     budget_inr: int = Field(gt=0)
     primary_kpi: Literal["views", "engagement", "balanced"]
-    parser_mode: Literal["llm", "deterministic"] = "deterministic"
+    parser_mode: Literal["llm", "llm_gemini", "deterministic"] = "deterministic"
 
 
 class PlanGenerateRequest(BaseModel):

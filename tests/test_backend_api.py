@@ -34,6 +34,7 @@ def test_validation_summary_matches_report() -> None:
 
 def test_goal_parser_deterministic(monkeypatch) -> None:
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     goal = parse_goal(
         "Launching a sunscreen for college students, ₹10,00,000 budget, avoid crypto and gambling"
     )
