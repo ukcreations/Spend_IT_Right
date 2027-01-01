@@ -1,0 +1,172 @@
+{
+  "model_type": "GradientBoostingRegressor(loss='quantile')",
+  "quantiles": {
+    "p10": 0.1,
+    "p50": 0.5,
+    "p90": 0.9
+  },
+  "features_count": 44,
+  "strict_pre_publish_only": true,
+  "check_1_time_split_accuracy": {
+    "n_train_posts": 1446,
+    "n_train_fit_posts": 1361,
+    "n_test_posts": 613,
+    "views": {
+      "mae": 20083.6151,
+      "rmse": 57175.9973,
+      "mape_pct": 52.4819
+    },
+    "engagement_rate": {
+      "mae": 0.0118,
+      "rmse": 0.0139,
+      "mape_pct": 19.8036
+    }
+  },
+  "check_2_baseline_comparison": {
+    "views": {
+      "quantile_model_p50": {
+        "mae": 20083.6151,
+        "rmse": 57175.9973,
+        "mape_pct": 52.4819
+      },
+      "recent_5_post_avg": {
+        "mae": 21591.5622,
+        "rmse": 55095.3689,
+        "mape_pct": 65.7854
+      },
+      "deterministic_heuristic": {
+        "mae": 19424.6852,
+        "rmse": 51766.79,
+        "mape_pct": 56.3001
+      },
+      "beats_recent_5_avg_mae": true,
+      "beats_recent_5_avg_mape": true,
+      "beats_heuristic_mae": false,
+      "beats_heuristic_mape": true
+    },
+    "engagement_rate": {
+      "quantile_model_p50": {
+        "mae": 0.0118,
+        "rmse": 0.0139,
+        "mape_pct": 19.8036
+      },
+      "recent_5_post_avg": {
+        "mae": 0.0119,
+        "rmse": 0.0141,
+        "mape_pct": 20.5561
+      },
+      "deterministic_heuristic": {
+        "mae": 0.0119,
+        "rmse": 0.0143,
+        "mape_pct": 20.8348
+      },
+      "beats_recent_5_avg_mae": true,
+      "beats_heuristic_mae": true
+    },
+    "by_follower_tier": {
+      "macro": {
+        "count": 29,
+        "model_mae": 127405.48,
+        "recent_5_avg_mae": 121047.5,
+        "model_beats_recent_5_avg": false
+      },
+      "micro": {
+        "count": 430,
+        "model_mae": 8759.6,
+        "recent_5_avg_mae": 9505.58,
+        "model_beats_recent_5_avg": true
+      },
+      "mid": {
+        "count": 100,
+        "model_mae": 47515.91,
+        "recent_5_avg_mae": 55310.71,
+        "model_beats_recent_5_avg": true
+      },
+      "nano": {
+        "count": 54,
+        "model_mae": 1819.99,
+        "recent_5_avg_mae": 1977.38,
+        "model_beats_recent_5_avg": true
+      }
+    },
+    "honest_assessment": "On views, quantile p50 beats recent_5_post_avg on MAE (20083.6 vs 21591.6) and MAPE (52.48% vs 65.79%), winning in tiers ['micro', 'mid', 'nano'] and trailing in ['macro'] where high-variance viral outliers inflate squared error (RMSE 57176.0 vs 55095.4). Against deterministic_heuristic, p50 wins on MAPE (52.48% vs 56.30%) and engagement_rate MAE (0.0118 vs 0.0119), while deterministic_heuristic has slightly lower raw views MAE (19424.7 vs 20083.6)."
+  },
+  "check_3_confidence_calibration": {
+    "target_coverage_pct": 80.0,
+    "views_coverage_pct": 76.51,
+    "views_below_p10_pct": 10.6,
+    "views_above_p90_pct": 12.89,
+    "views_median_interval_width": 27216.39,
+    "engagement_rate_coverage_pct": 79.77
+  },
+  "check_4_plan_backtest": {
+    "budget_inr": 1000000,
+    "brief_reference": "Sunscreen for college students, \u20b910,00,000 budget",
+    "model_picks": {
+      "num_creators": 36,
+      "creator_ids": [
+        "Creator_012",
+        "Creator_043",
+        "Creator_071",
+        "Creator_064",
+        "Creator_005",
+        "Creator_075",
+        "Creator_009",
+        "Creator_068",
+        "Creator_007",
+        "Creator_044",
+        "Creator_046",
+        "Creator_059",
+        "Creator_013",
+        "Creator_011",
+        "Creator_053",
+        "Creator_020",
+        "Creator_010",
+        "Creator_019",
+        "Creator_056",
+        "Creator_058",
+        "Creator_066",
+        "Creator_002",
+        "Creator_057",
+        "Creator_074",
+        "Creator_031",
+        "Creator_084",
+        "Creator_051",
+        "Creator_038",
+        "Creator_021",
+        "Creator_061",
+        "Creator_082",
+        "Creator_028",
+        "Creator_060",
+        "Creator_018",
+        "Creator_008",
+        "Creator_055"
+      ],
+      "budget_spent_inr": 998500,
+      "predicted_views_total": 1434166.18,
+      "real_test_views_total": 1987582.02
+    },
+    "most_followed_picks": {
+      "num_creators": 13,
+      "creator_ids": [
+        "Creator_051",
+        "Creator_062",
+        "Creator_085",
+        "Creator_042",
+        "Creator_044",
+        "Creator_064",
+        "Creator_010",
+        "Creator_031",
+        "Creator_053",
+        "Creator_065",
+        "Creator_073",
+        "Creator_058",
+        "Creator_018"
+      ],
+      "budget_spent_inr": 998500,
+      "real_test_views_total": 1813490.82
+    },
+    "real_views_lift_vs_most_followed_pct": 9.6,
+    "model_outperforms_most_followed": true
+  }
+}
