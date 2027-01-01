@@ -381,8 +381,7 @@ export function RimholtLanding() {
     ): BendItem[] {
       const list = [...rootEl.querySelectorAll<HTMLElement>(parts)];
       const words = list.map((e) => {
-        const raw = e.dataset.origText ?? e.textContent ?? "";
-        e.dataset.origText = raw;
+        const raw = e.textContent ?? "";
         const w = raw
           .trim()
           .split(/\s+/)

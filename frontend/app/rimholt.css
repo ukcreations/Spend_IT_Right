@@ -32,11 +32,11 @@ body:not(.loading) #pct{display:none}
 .line{display:block;white-space:nowrap}
 .line,.rule,.reel span{transform-origin:0 0}
 
-#caption{position:absolute;left:calc(var(--x0) + 485*var(--u));bottom:calc(76*var(--u));display:block;transform-origin:0 60%;will-change:transform,opacity}
+#caption{position:absolute;left:calc(var(--x0) + 465*var(--u));bottom:calc(76*var(--u));display:block;transform-origin:0 60%;will-change:transform,opacity}
 #caption>.mono{display:block;font-size:max(11px,calc(16*var(--u)))}
 .capRow{display:flex;align-items:center;margin-top:calc(14*var(--u))}
-#capTitle{font-weight:400;font-size:calc(85*var(--u));letter-spacing:-.052em;line-height:1.08;white-space:nowrap}
-#capText{border-left:1px solid rgba(169,190,208,.5);margin-left:calc(32*var(--u));padding:calc(4*var(--u)) 0 calc(4*var(--u)) calc(31*var(--u));font-size:calc(22*var(--u));line-height:1.3;letter-spacing:-.025em;width:calc(340*var(--u))}
+#capTitle{font-weight:400;font-size:calc(74*var(--u));letter-spacing:-.052em;line-height:1.08;white-space:nowrap}
+#capText{border-left:1px solid rgba(169,190,208,.5);margin-left:calc(28*var(--u));padding:calc(4*var(--u)) 0 calc(4*var(--u)) calc(28*var(--u));font-size:calc(20*var(--u));line-height:1.3;letter-spacing:-.025em;width:calc(285*var(--u))}
 
 .hero{position:relative;height:100vh;height:100svh}
 .back{text-shadow:0 0 10px #03060A,0 0 4px #03060A;position:absolute;left:calc(var(--x0) + 117*var(--u));top:calc(50% - 236*var(--u))}
