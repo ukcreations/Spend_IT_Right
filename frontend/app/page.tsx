@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { CanvasSkeleton } from "@/components/CanvasSkeleton";
 import { DecisionCanvas } from "@/components/DecisionCanvas";
 import { GoalEntryHero } from "@/components/GoalEntryHero";
+import { InteractiveLandingStage } from "@/components/InteractiveLandingStage";
 import { ModelProofDrawer } from "@/components/ModelProofDrawer";
 import { PlanDiffBanner, PushbackBar } from "@/components/PushbackBar";
 import { ApiError, generatePlan, refinePlan } from "@/lib/api";
@@ -133,14 +134,26 @@ export default function HomePage() {
 
       {/* Main Workspace */}
       <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6">
-        {/* Goal Entry Hero (Full when empty, compact when plan exists) */}
-        <GoalEntryHero
-          prompt={prompt}
-          onPromptChange={setPrompt}
-          onSubmit={handleGenerate}
-          isLoading={isGenerating || isRefining}
-          compact={Boolean(plan)}
-        />
+        {/* Interactive Field Landing (when no plan) / Compact Goal Bar (when plan exists) */}
+        {!plan && !isGenerating ? (
+          <div className="py-6 sm:py-8">
+            <InteractiveLandingStage
+              prompt={prompt}
+              onPromptChange={setPrompt}
+              onSubmit={handleGenerate}
+              onOpenProof={() => setIsProofOpen(true)}
+              isLoading={isGenerating || isRefining}
+            />
+          </div>
+        ) : (
+          <GoalEntryHero
+            prompt={prompt}
+            onPromptChange={setPrompt}
+            onSubmit={handleGenerate}
+            isLoading={isGenerating || isRefining}
+            compact={Boolean(plan)}
+          />
+        )}
 
         {/* Error Recovery Banner */}
         {error && (
