@@ -11,6 +11,11 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+except Exception:
+    pass
 
 from backend.schemas import (
     CampaignPlanResponse,
@@ -255,48 +260,87 @@ def _deterministic_parse_goal(
     )
 
 
+def _call_gemini_json(system_msg: str, user_msg: str, timeout: float = 8.0) -> dict[str, Any] | None:
+    """Call Gemini REST API with JSON output and automatic flash model fallback."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    models = [os.getenv("GEMINI_MODEL", "gemini-2.5-flash"), "gemini-2.5-flash-lite"]
+    payload = {
+        "systemInstruction": {"parts": [{"text": system_msg}]},
+        "contents": [{"parts": [{"text": user_msg}]}],
+        "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+    }
+    for model in models:
+        try:
+            resp = httpx.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}",
+                json=payload,
+                timeout=timeout,
+            )
+            if resp.status_code == 200:
+                text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                return json.loads(text)
+        except Exception:
+            continue
+    return None
+
+
 def _try_llm_parse_goal(
     prompt: str,
     explicit_avoid_topics: list[str] | None = None,
 ) -> ParsedGoal | None:
-    """Optional OpenAI-compatible LLM goal parser when OPENAI_API_KEY is present."""
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not api_key:
-        return None
-
+    """Optional Gemini / OpenAI LLM goal parser when API key is present."""
     system_msg = (
         "Extract campaign fields as strict JSON with keys: "
         "target_audience (string), inferred_topics (list[str]), "
         "target_niches (subset of ['College/Lifestyle','Finance','Fitness','Skincare/Beauty','Tech/Gadgets']), "
-        "avoid_topics (list[str]), budget_inr (int), primary_kpi ('views'|'engagement'|'balanced')."
+        "avoid_topics (list[str]), budget_inr (int), primary_kpi ('views'|'engagement'|'balanced'). "
+        "Convert Indian currency (e.g. '10 lakh' -> 1000000, '1 crore' -> 10000000) accurately."
     )
+    data = _call_gemini_json(system_msg, prompt)
+    mode = "llm_gemini"
+
+    if data is None:
+        api_key = os.getenv("OPENAI_API_KEY", "").strip()
+        if not api_key:
+            return None
+        try:
+            resp = httpx.post(
+                "https://api.openai.com/v1/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json={
+                    "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
+                    "temperature": 0,
+                    "response_format": {"type": "json_object"},
+                    "messages": [
+                        {"role": "system", "content": system_msg},
+                        {"role": "user", "content": prompt},
+                    ],
+                },
+                timeout=6.0,
+            )
+            resp.raise_for_status()
+            data = json.loads(resp.json()["choices"][0]["message"]["content"])
+            mode = "llm"
+        except Exception:
+            return None
+
     try:
-        resp = httpx.post(
-            "https://api.openai.com/v1/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}"},
-            json={
-                "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-                "temperature": 0,
-                "response_format": {"type": "json_object"},
-                "messages": [
-                    {"role": "system", "content": system_msg},
-                    {"role": "user", "content": prompt},
-                ],
-            },
-            timeout=6.0,
-        )
-        resp.raise_for_status()
-        data = json.loads(resp.json()["choices"][0]["message"]["content"])
         avoid = list({*(data.get("avoid_topics") or []), *(explicit_avoid_topics or [])})
+        valid_niches = {"College/Lifestyle", "Finance", "Fitness", "Skincare/Beauty", "Tech/Gadgets"}
+        niches = [str(x) for x in (data.get("target_niches") or []) if str(x) in valid_niches]
+        if not niches:
+            niches = _deterministic_parse_goal(prompt).target_niches
         return ParsedGoal(
             raw_prompt=prompt,
             target_audience=str(data.get("target_audience") or "General"),
             inferred_topics=[str(x) for x in (data.get("inferred_topics") or ["lifestyle"])],
-            target_niches=[str(x) for x in (data.get("target_niches") or ["College/Lifestyle"])],
+            target_niches=niches,
             avoid_topics=[str(x).lower() for x in avoid],
             budget_inr=max(1000, int(data.get("budget_inr") or _parse_budget_inr(prompt))),
-            primary_kpi=data.get("primary_kpi", "balanced"),
-            parser_mode="llm",
+            primary_kpi=data.get("primary_kpi", "balanced") if data.get("primary_kpi") in ("views", "engagement", "balanced") else "balanced",
+            parser_mode=mode,
         )
     except Exception:
         return None

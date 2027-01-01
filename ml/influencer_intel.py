@@ -413,6 +413,60 @@ def train_and_validate() -> dict[str, Any]:
         "honest_assessment": honest_assessment,
     }
 
+    # Optional real LLM zero-shot baseline on a stratified 30-post test sample
+    try:
+        import os
+        import httpx
+        from dotenv import load_dotenv
+        load_dotenv(ROOT_DIR / ".env")
+        gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if gemini_key and len(test_df) >= 10:
+            step = max(1, len(test_df) // 30)
+            sample_idx = list(range(0, len(test_df), step))[:30]
+            items = []
+            for i in sample_idx:
+                r = feat_test_df.iloc[i]
+                items.append({
+                    "idx": i,
+                    "platform": str(r.get("platform", "")),
+                    "niche": str(r.get("niche", "")),
+                    "recent_5_median_views": round(float(r.get("views_med_5", 0.0)), 0),
+                    "recent_10_mean_views": round(float(r.get("views_mean_10", 0.0)), 0),
+                    "title": str(test_df.iloc[i].get("title", ""))[:80],
+                })
+            sys_prompt = (
+                "Predict next-post views for each item using ONLY the provided pre-publish stats. "
+                "Return strict JSON: {\"predictions\": [{\"idx\": int, \"predicted_views\": float}]}."
+            )
+            resp = httpx.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}",
+                json={
+                    "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                    "contents": [{"parts": [{"text": json.dumps(items)}]}],
+                    "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
+                },
+                timeout=20.0,
+            )
+            if resp.status_code == 200:
+                parsed = json.loads(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
+                pred_map = {int(p["idx"]): max(0.0, float(p["predicted_views"])) for p in parsed.get("predictions", []) if "idx" in p and "predicted_views" in p}
+                matched = [i for i in sample_idx if i in pred_map]
+                if len(matched) >= 10:
+                    y_s = y_true_views[matched]
+                    m_s = pred_v_p50[matched]
+                    l_s = np.array([pred_map[i] for i in matched], dtype=float)
+                    m_mae = float(np.mean(np.abs(y_s - m_s)))
+                    l_mae = float(np.mean(np.abs(y_s - l_s)))
+                    check_2["llm_zero_shot_sample"] = {
+                        "model": "gemini-2.5-flash",
+                        "sample_size": len(matched),
+                        "quantile_model_p50_mae": round(m_mae, 2),
+                        "llm_zero_shot_mae": round(l_mae, 2),
+                        "model_beats_llm_mae": bool(m_mae < l_mae),
+                    }
+    except Exception:
+        pass
+
     # Check 3: 80% Confidence Calibration
     views_in_interval = (y_true_views >= pred_v_p10) & (y_true_views <= pred_v_p90)
     eng_in_interval = (y_true_eng >= pred_e_p10) & (y_true_eng <= pred_e_p90)
